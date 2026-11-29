@@ -1,3 +1,8 @@
+-- Don't treat "vi:", "vim:" or "ex:" inside file contents as modelines.
+-- Otherwise a line like `cout << "Chu vi: "` raises E518 when it sits within
+-- `modelines` lines of the top or bottom of the file.
+vim.opt.modeline = false
+
 -- [[ Install `lazy.nvim` plugin manager ]]
 -- See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
