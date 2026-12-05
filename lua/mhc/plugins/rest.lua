@@ -36,7 +36,7 @@ return {
 
     local map = vim.keymap.set
 
-    map('n', '<leader>ar', '<cmd>Rest run<cr>', { desc = '[A]PIs [R]un Under Cursor' })
+    map('n', '<leader>ar', '<cmd>Rest run<cr>', { desc = '[A]ction: API [R]un Under Cursor' })
     map('n', '<leader>aa', function()
       local name = vim.fn.input 'Run API name: '
       if name ~= '' then
@@ -44,6 +44,6 @@ return {
       else
         print 'Cancelled'
       end
-    end, { desc = '[A]PIs Run By N[a]me' })
+    end, { desc = '[A]ction: API Run By N[a]me' })
   end,
 }

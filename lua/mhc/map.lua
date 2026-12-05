@@ -90,9 +90,6 @@ map('t', 'jj', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
 --[[ COMMANDS ]]
 
--- Save file with <C-s>, NOTE: the '!' is hotfix for ts/js error on ubuntu
-map({ 'i', 'n' }, '<C-s>', '<cmd> w! <cr>', { desc = 'Save file' })
-
 -- Replace regex string current file
 map('n', '<leader>rr', [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = '[R]eplace [R]egex String' })
 -- Replace variable name using inc-rename.nvim
@@ -100,9 +97,6 @@ map('n', '<leader>rr', [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], {
 map('n', '<leader>rn', function()
   return ':IncRename ' .. vim.fn.expand '<cword>'
 end, { expr = true, desc = '[R]eplace Var [N]ame' })
-
--- Source current file
-map('n', '<leader>AS', '<cmd>so<cr>', { desc = '[A]ction: [S]ource File' })
 
 -- Toggle small things -- `!` stand for toggle action
 map('n', '<leader>tn', '<cmd>set nu!<cr>', { desc = '[T]oggle [N]umber Line' })
@@ -127,11 +121,6 @@ map('n', '<leader>tM', function()
   end
 end, { desc = '[T]oggle [M]ovement gj, gk' })
 
--- toggle render-markdown
-map('n', '<leader>tm', function()
-  require('render-markdown').toggle()
-end, { desc = '[T]oggle render-[M]arkdown' })
-
 -- Close window
 map('n', '<leader>xx', '<cmd> q <cr>', { desc = '[X]Close w/ :q' })
 map('n', '<leader>xa', '<cmd> qa <cr>', { desc = '[X]Close w/ :q[a]' })
@@ -145,8 +134,8 @@ map('n', '<a-->', '<c-w>-', { desc = 'Decrease Window Height' })
 map('n', '<a-=>', '<c-w>+', { desc = 'Increase Window Height' })
 
 -- Split window
-map('n', '<leader>_', '<cmd> sp <cr>', { desc = '[_] Horizon Window' })
-map('n', '<leader>|', '<cmd> vsp <cr>', { desc = '[|] Vertical Window' })
+map('n', '<leader>a_', '<cmd> sp <cr>', { desc = '[A]ction: [_] Horizon Window' })
+map('n', '<leader>a|', '<cmd> vsp <cr>', { desc = '[A]ction: [|] Vertical Window' })
 
 -- Extra terminal keymaps in term.lua
 -- Extra markdown keymaps in markdownpreview.lua

@@ -96,6 +96,7 @@ return {
     require('telescope').load_extension 'fzf'
     require('telescope').load_extension 'ui-select'
     require('telescope').load_extension 'rest'
+    require('telescope').load_extension 'aerial'
     -- require('telescope').load_extension 'flutter' -- NOTE: turn on the plugin in mhc/init.lua too
 
     -- See `:help telescope.builtin`
@@ -122,7 +123,6 @@ return {
     map('n', '<leader>fd', builtin.diagnostics, { desc = '[F]ind [D]iagnostics' })
     map('n', '<leader>fo', builtin.oldfiles, { desc = '[F]ind [O]ld (Opened) Files' })
     map('n', '<leader>fb', builtin.buffers, { desc = '[F]ind Current [B]uffers' })
-    map('n', '<leader>fr', builtin.resume, { desc = '[F]ind [R]esume' })
     map('n', '<leader>fc', builtin.git_commits, { desc = '[F]ind Git [c]ommits' })
     map('n', '<leader>fs', builtin.git_status, { desc = '[F]ind Git [S]tatus' })
     map('n', '<c-p>', builtin.resume, { desc = '[F]ind [R]esume' })
@@ -146,9 +146,9 @@ return {
     end, { desc = '[F]ind [A]ll files' })
 
     -- rest extension to choose env file for rest.nvim
-    map('n', '<leader>fe', function()
+    map('n', '<leader>ae', function()
       require('telescope').extensions.rest.select_env()
-    end, { desc = '[F]ind [E]nv File Rest.nvim' })
+    end, { desc = '[A]ction: Select [E]nv File Rest.nvim' })
 
     -- Slightly advanced example of overriding default behavior and theme
     map('n', '<leader>/', function()
@@ -168,49 +168,5 @@ return {
       }
     end, { desc = '[F]ind [/] in Open Files' })
 
-    -- Shortcut for searching your Neovim configuration files
-    map('n', '<leader>fN', function()
-      builtin.fd { cwd = vim.fn.stdpath 'config' }
-    end, { desc = '[F]ind [N]eovim files' })
-
-    -- Shortcut for searching my /dotfiles dir
-    map('n', '<leader>fD', function()
-      builtin.fd { cwd = '~/dotfiles', hidden = false, no_ignore = false }
-    end, { desc = '[F]ind /[d]otfiles dir' })
-
-    -- -- Shortcut for searching my /Documents/current-obsidian dir
-    map('n', '<leader>fO', function()
-      builtin.fd { cwd = '~/Documents/current-obsidian/', hidden = true, no_ignore = true }
-    end, { desc = '[F]ind [o]bsidian dir' })
-
-    -- prompt user to add a path to local variables
-    local current_cwd = nil
-    local current_hidden = true
-    local current_noignore = false
-    map('n', '<leader>f?', function()
-      -- prompt
-      local cwd_s = vim.fn.input 'Path (./): '
-      local hidden_c = vim.fn.input 'With hidden files? (Y/n) '
-      local no_ignore_c = vim.fn.input 'Show files listed in .gitignore (node_modules)? (y/N) '
-      -- check and assign
-      current_cwd = cwd_s ~= '' and cwd_s or nil
-      current_hidden = (hidden_c == 'n' or hidden_c == 'N') and false or true
-      current_noignore = (no_ignore_c == 'y' or no_ignore_c == 'Y') and true or false
-
-      builtin.fd {
-        cwd = current_cwd,
-        hidden = current_hidden,
-        no_ignore = current_noignore,
-      }
-    end, { desc = '[F]ind [?] Path' })
-
-    -- find from local variables
-    map('n', '<leader>fR', function()
-      builtin.fd {
-        cwd = current_cwd,
-        hidden = current_hidden,
-        no_ignore = current_noignore,
-      }
-    end, { desc = '[F]ind [R]esume [?] Path' })
   end,
 }

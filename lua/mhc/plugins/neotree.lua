@@ -61,6 +61,24 @@ return {
       require('neo-tree.sources.common.commands').expand_all_nodes(state, nil, prefetcher)
     end
 
+    local add_to_harpoon = function(state)
+      local node = state.tree:get_node()
+      if not node or node.type ~= 'file' then
+        vim.notify('Neo-tree: Select a file to add to Harpoon', vim.log.levels.WARN)
+        return
+      end
+
+      local idx, added = require('mhc.harpoon_util').add_path(node:get_id())
+      if not idx then
+        vim.notify('Harpoon is not available', vim.log.levels.WARN)
+        return
+      end
+
+      local label = vim.fn.fnamemodify(node:get_id(), ':~:.')
+      local status = added and 'Added' or 'Already pinned'
+      vim.notify(string.format('Harpoon [%d]: %s %s', idx, status, label), vim.log.levels.INFO)
+    end
+
     require('neo-tree').setup {
       event_handlers = {
         {
@@ -107,6 +125,7 @@ return {
             -- ['H'] = 'toggle_hidden',
             ['L'] = 'focus_preview',
             ['w'] = 'open',
+            ['O'] = { add_to_harpoon, desc = 'Add file to Harpoon' },
 
             ['/'] = 'none', -- to quick jumping with /
             ['z'] = 'none', -- since we want to center screen

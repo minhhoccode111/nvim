@@ -59,12 +59,6 @@ return {
     vim.notify = require 'notify'
     vim.notify 'Welcome Minh! How are you doing today?'
 
-    -- Keymap to notify the current file path
-    vim.keymap.set('n', '<leader>no', function()
-      local filepath = vim.fn.fnamemodify(vim.fn.expand '%', ':~:.')
-      vim.notify(filepath, 'info', { title = 'Path' })
-    end, { desc = '[N][o]tify current file path' })
-
     vim.keymap.set('n', '<leader>nd', function()
       require('notify').dismiss { silent = true, pending = true }
     end, { desc = '[N]otify [D]ismiss all' })

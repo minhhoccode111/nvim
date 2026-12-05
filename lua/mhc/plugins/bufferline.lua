@@ -1,7 +1,18 @@
 return {
   'akinsho/bufferline.nvim',
   dependencies = { 'nvim-tree/nvim-web-devicons' },
-  opts = {},
+  opts = {
+    options = {
+      numbers = function(opts)
+        local slot = require('mhc.harpoon_util').get_slot(opts.id)
+        if not slot then
+          return ''
+        end
+        local icon = vim.g.have_nerd_font and '󰛢' or 'H'
+        return icon .. slot
+      end,
+    },
+  },
   init = function()
     local map = vim.keymap.set
     map('n', '<leader>xp', '<cmd>lua require("bufferline").close_with_pick()<cr>', { desc = '[X]Close [P]ick Buffer' })

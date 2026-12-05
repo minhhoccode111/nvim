@@ -5,10 +5,7 @@ return {
     require('which-key').setup()
 
     require('which-key').add {
-      { '<leader>A', group = '[A]ction' },
-      { '<leader>A_', hidden = true },
-      { '<leader>a', group = '[A]PIs' },
-      { '<leader>a_', hidden = true },
+      { '<leader>a', group = '[A]ction' },
       { '<leader>b', group = '[B]uild' },
       { '<leader>b_', hidden = true },
       -- { '<leader>C', group = '[C]odeium' },
@@ -27,6 +24,7 @@ return {
       { '<leader>m_', hidden = true },
       { '<leader>n', group = '[N]eotree' },
       { '<leader>n_', hidden = true },
+      { '<leader>o', group = 'Harp[o]on' },
       { '<leader>r', group = '[R]eplace' },
       { '<leader>r_', hidden = true },
       { '<leader>t', group = '[T]oggle' },
