@@ -7,7 +7,7 @@ return {
   config = function()
     require('nvim-treesitter').setup()
 
-    require('nvim-treesitter').install {
+    local parsers = {
       'bash',
       'c_sharp',
       'go',
@@ -27,17 +27,26 @@ return {
       'templ',
     }
 
-    vim.api.nvim_create_autocmd('FileType', {
-      pattern = '*',
-      callback = function(args)
-        pcall(vim.treesitter.start, args.buf)
-      end,
-    })
+    local installed = require('nvim-treesitter').get_installed()
+    local missing = vim.tbl_filter(function(lang)
+      return not vim.list_contains(installed, lang)
+    end, parsers)
+    if #missing > 0 then
+      require('nvim-treesitter').install(missing)
+    end
 
     vim.api.nvim_create_autocmd('FileType', {
+      group = vim.api.nvim_create_augroup('mhc-treesitter', { clear = true }),
       pattern = '*',
       callback = function(args)
-        local lang = vim.bo[args.buf].filetype
+        local ft = vim.bo[args.buf].filetype
+        if ft == '' then
+          return
+        end
+        local lang = vim.treesitter.language.get_lang(ft) or ft
+        if not pcall(vim.treesitter.start, args.buf, lang) then
+          return
+        end
         if lang and vim.treesitter.query.get(lang, 'indents') then
           vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end

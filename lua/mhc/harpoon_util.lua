@@ -74,13 +74,7 @@ local function get_list_index()
     return nil
   end
 
-  if
-    not dirty
-    and list_cache
-    and list_cache.cwd == cwd
-    and list_cache.list == list
-    and list_cache.len == len
-  then
+  if not dirty and list_cache and list_cache.cwd == cwd and list_cache.list == list and list_cache.len == len then
     return list_cache
   end
 

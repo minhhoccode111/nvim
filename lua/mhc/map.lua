@@ -1,4 +1,3 @@
----@diagnostic disable: deprecated
 local map = vim.keymap.set
 local nomap = vim.keymap.del
 
@@ -13,8 +12,8 @@ map('i', 'jj', '<esc>', { desc = 'Enter Normal mode from Insert mode' })
 
 -- Visual mode JK to mode selected text
 -- Copy from The Prime Agen, work like magic
-map('v', '<a-j>', ":m '>+1<CR>gv=gv", { desc = 'Hold Alt Move Line' })
-map('v', '<a-k>', ":m '<-2<CR>gv=gv", { desc = 'Hold Alt Move Line' })
+map('x', '<a-j>', ":m '>+1<CR>gv=gv", { desc = 'Hold Alt Move Line' })
+map('x', '<a-k>', ":m '<-2<CR>gv=gv", { desc = 'Hold Alt Move Line' })
 -- Normal mode auto enter visual and exit after getting things done
 map('n', '<a-j>', "V:m '>+1<CR>gv=gv<esc>", { desc = 'Hold Alt Move Line' })
 map('n', '<a-k>', "V:m '<-2<CR>gv=gv<esc>", { desc = 'Hold Alt Move Line' })
@@ -40,8 +39,8 @@ map({ 'n', 'o', 'v' }, 'L', '$', { desc = 'Jump to end of line' })
 -- no Visual since it is used to move line up and down
 map({ 'n', 'o', 'v' }, 'K', '%', { desc = 'Jump between braces' })
 
--- Insert new line above and stay in Normal mode
-map('n', 'O', 'o<esc>', { desc = 'New line above' })
+-- Insert new line below and stay in Normal mode
+map('n', 'O', 'o<esc>', { desc = 'New line below' })
 
 -- Insert new line and move cursor down in Insert mode
 -- map('i', '<c-j>', '<esc>o', { desc = 'New line in Insert mode' })
@@ -65,7 +64,7 @@ map('x', '<leader>p', '"_dP', { desc = 'Paste without losing clipboard' })
 -- Builtin <C-l> clear is n-mode-only, so call the extmark API directly for n/i/x.
 -- See :help mcursor-clear
 map({ 'n', 'i', 'x' }, '<C-q>', function()
-  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace 'nvim.multicursor', 0, -1)
 end, { desc = 'Multi-cursor: clear all cursors' })
 
 -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
@@ -112,12 +111,12 @@ local isMovementEnabled = false
 map('n', '<leader>tM', function()
   if isMovementEnabled then
     isMovementEnabled = false
-    nomap({ 'n', 'v' }, 'j', { desc = 'Disable keymap for j' })
-    nomap({ 'n', 'v' }, 'k', { desc = 'Disable keymap for k' })
+    pcall(nomap, { 'n', 'x' }, 'j')
+    pcall(nomap, { 'n', 'x' }, 'k')
   else
     isMovementEnabled = true
-    map({ 'n', 'v' }, 'j', 'gj', { desc = 'Enable keymap for j' })
-    map({ 'n', 'v' }, 'k', 'gk', { desc = 'Enable keymap for k' })
+    map({ 'n', 'x' }, 'j', 'gj', { desc = 'Enable keymap for j' })
+    map({ 'n', 'x' }, 'k', 'gk', { desc = 'Enable keymap for k' })
   end
 end, { desc = '[T]oggle [M]ovement gj, gk' })
 
@@ -190,6 +189,6 @@ map('n', '<leader>q', vim.diagnostic.setloclist, { desc = '[D]iagnostic: [Q]uick
 map('n', '<leader>mm', '<cmd>Mason<cr>', { desc = '[M]anager [M]ason' })
 map('n', '<leader>ml', '<cmd>Lazy<cr>', { desc = '[M]anager [L]azy' })
 map('n', '<leader>mh', '<cmd>checkhealth<cr>', { desc = '[M]anager check [H]ealth' })
-map('n', '<leader>ms', '<cmd>lua require"telescope.builtin".colorscheme()<cr>', { desc = '[M]anager Select [S]cheme' })
-
-return {}
+map('n', '<leader>ms', function()
+  require('telescope.builtin').colorscheme()
+end, { desc = '[M]anager Select [S]cheme' })

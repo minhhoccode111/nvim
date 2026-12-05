@@ -1,18 +1,9 @@
 local function tab_or_copilot()
   local suggestion = require 'copilot.suggestion'
 
-  if
-    suggestion.is_visible()
-    and vim.fn.pumvisible() == 0
-    and not vim.b.copilot_suggestion_hidden
-  then
+  if suggestion.is_visible() and vim.fn.pumvisible() == 0 and not vim.b.copilot_suggestion_hidden then
     suggestion.accept()
     return '<Ignore>'
-  end
-
-  -- Keep Neovim's built-in snippet jumping behavior for <Tab>.
-  if vim.snippet.active { direction = 1 } then
-    return '<Cmd>lua vim.snippet.jump(1)<CR>'
   end
 
   return '<Tab>'
@@ -171,9 +162,9 @@ return {
     end
 
     local function arrow_or_copilot(key, direction)
-      if vim.fn.pumvisible() ~= 0 or require('copilot.client').is_disabled() then
+      if vim.fn.pumvisible() ~= 0 or vim.b.copilot_suggestion_hidden or require('copilot.client').is_disabled() then
         -- Let the completion menu handle the arrow, or fall back to normal
-        -- cursor movement when Copilot is toggled off.
+        -- cursor movement when Copilot is hidden or toggled off.
         return key
       end
       copilot_manual(direction)

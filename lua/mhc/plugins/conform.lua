@@ -6,9 +6,9 @@ return {
       '<leader>tf',
       function()
         vim.g.format_on_save_enabled = not vim.g.format_on_save_enabled
-        print('Format on save: ' .. (vim.g.format_on_save_enabled and 'enabled' or 'disabled'))
+        vim.notify('Format on save: ' .. (vim.g.format_on_save_enabled and 'enabled' or 'disabled'))
       end,
-      mode = '',
+      mode = 'n',
       desc = '[T]oggle [F]ormat on Save',
     },
   },
@@ -16,11 +16,11 @@ return {
     notify_on_error = true,
     format_on_save = function()
       if not vim.g.format_on_save_enabled then
-        return false
+        return nil
       end
       return {
         timeout_ms = 1000,
-        lsp_fallback = true,
+        lsp_format = 'fallback',
       }
     end,
     formatters_by_ft = {
@@ -38,7 +38,7 @@ return {
       json = { 'prettierd' },
       html = { 'prettierd' },
       markdown = { 'prettierd' },
-      templ = { 'templ', 'rustywind' },
+      templ = { 'templ' },
     },
   },
   init = function()

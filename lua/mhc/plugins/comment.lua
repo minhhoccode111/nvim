@@ -1,19 +1,21 @@
 return {
   'numToStr/Comment.nvim',
-  opts = {
-    -- gc will wait for any movement next to toggle comment line
-    --[[ gb will wait for any movement next to toggle comment block ]]
+  opts = {},
+  config = function(_, opts)
+    require('Comment').setup(opts)
 
-    -- mine, after selected text with visual mode <C-/> to toggle line comment
-    vim.keymap.set('n', '<C-/>', '<cmd>lua require("Comment.api").toggle.linewise.current() <cr>', { desc = 'Comment Toggle' }),
-    -- <C-/> in tmux will input ^_ (or <C-_>)
-    vim.keymap.set('n', '<C-_>', '<cmd>lua require("Comment.api").toggle.linewise.current() <cr>', { desc = 'Comment Toggle' }),
+    local map = vim.keymap.set
+    local api = require 'Comment.api'
 
-    -- From Insert mode > Comment > indent > back to Insert mode > space
-    vim.keymap.set('i', '<C-/>', '<esc><cmd>lua require("Comment.api").toggle.linewise.current()<cr>==A ', { desc = 'Comment Toggle' }),
-    vim.keymap.set('i', '<C-_>', '<esc><cmd>lua require("Comment.api").toggle.linewise.current()<cr>==A ', { desc = 'Comment Toggle' }),
-
-    vim.keymap.set('v', '<C-/>', "<ESC><cmd>lua require('Comment.api').toggle.linewise(vim.fn.visualmode())<CR>", { desc = 'Comment Toggle' }),
-    vim.keymap.set('v', '<C-_>', "<ESC><cmd>lua require('Comment.api').toggle.linewise(vim.fn.visualmode())<CR>", { desc = 'Comment Toggle' }),
-  },
+    -- gc/gb stay active via setup(); keep <C-/> (and <C-_> for tmux) linewise toggles
+    for _, key in ipairs { '<C-/>', '<C-_>' } do
+      map('n', key, api.toggle.linewise.current, { desc = 'Comment Toggle' })
+      map('i', key, '<esc><cmd>lua require("Comment.api").toggle.linewise.current()<cr>==A ', { desc = 'Comment Toggle' })
+      map('x', key, function()
+        local esc = vim.api.nvim_replace_termcodes('<ESC>', true, false, true)
+        vim.api.nvim_feedkeys(esc, 'nx', false)
+        api.toggle.linewise(vim.fn.visualmode())
+      end, { desc = 'Comment Toggle' })
+    end
+  end,
 }

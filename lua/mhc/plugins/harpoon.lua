@@ -124,33 +124,35 @@ return {
         }
       end
 
-      pickers.new({}, {
-        prompt_title = 'Harpoon',
-        finder = make_finder(),
-        previewer = conf.file_previewer {},
-        sorter = conf.generic_sorter {},
-        attach_mappings = function(prompt_bufnr, picker_map)
-          actions.select_default:replace(function()
-            local selection = action_state.get_selected_entry()
-            actions.close(prompt_bufnr)
-            if selection and selection.value then
-              harpoon:list():select(selection.value.idx)
-            end
-          end)
+      pickers
+        .new({}, {
+          prompt_title = 'Harpoon',
+          finder = make_finder(),
+          previewer = conf.file_previewer {},
+          sorter = conf.generic_sorter {},
+          attach_mappings = function(prompt_bufnr, picker_map)
+            actions.select_default:replace(function()
+              local selection = action_state.get_selected_entry()
+              actions.close(prompt_bufnr)
+              if selection and selection.value then
+                harpoon:list():select(selection.value.idx)
+              end
+            end)
 
-          picker_map({ 'i', 'n' }, '<C-d>', function()
-            local selection = action_state.get_selected_entry()
-            if not selection or not selection.value then
-              return
-            end
-            harpoon:list():remove_at(selection.value.idx)
-            harpoon:sync()
-            action_state.get_current_picker(prompt_bufnr):refresh(make_finder(), { reset_prompt = false })
-          end, { desc = 'Harpoon: Delete pinned file' })
+            picker_map({ 'i', 'n' }, '<C-d>', function()
+              local selection = action_state.get_selected_entry()
+              if not selection or not selection.value then
+                return
+              end
+              harpoon:list():remove_at(selection.value.idx)
+              harpoon:sync()
+              action_state.get_current_picker(prompt_bufnr):refresh(make_finder(), { reset_prompt = false })
+            end, { desc = 'Harpoon: Delete pinned file' })
 
-          return true
-        end,
-      }):find()
+            return true
+          end,
+        })
+        :find()
     end, { desc = 'Harp[o]on: [F]ind in Telescope' })
 
     local function nav_next()

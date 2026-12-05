@@ -3,7 +3,7 @@
 return {
   'folke/noice.nvim',
   event = 'VeryLazy',
-  opts = function()
+  config = function()
     require('noice').setup {
       presets = { inc_rename = true }, -- preview rename variable plugin
       routes = {

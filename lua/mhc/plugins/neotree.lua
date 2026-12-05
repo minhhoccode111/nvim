@@ -33,7 +33,7 @@ return {
     local expand_visible_dirs = function(state)
       local fs = require 'neo-tree.sources.filesystem'
 
-      ---@param node NuiTree.Node
+      ---@param node table
       local is_hidden_or_ignored = function(node)
         return node.filtered_by ~= nil
       end
@@ -84,9 +84,7 @@ return {
         {
           event = 'neo_tree_buffer_enter',
           handler = function()
-            vim.cmd [[
-          setlocal relativenumber
-        ]]
+            vim.wo.relativenumber = true
           end,
         },
       },

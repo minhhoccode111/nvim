@@ -19,7 +19,6 @@ return {
       -- Automatically install LSPs and related tools to stdpath for Neovim
       {
         'williamboman/mason.nvim',
-        config = true,
         -- roslyn for dotnet lsp
         opts = {
           registries = {
@@ -35,6 +34,21 @@ return {
       'j-hui/fidget.nvim',
     },
     config = function()
+      local highlight_augroup = vim.api.nvim_create_augroup('mhc-lsp-highlight', { clear = true })
+
+      vim.api.nvim_create_autocmd('LspDetach', {
+        group = vim.api.nvim_create_augroup('mhc-lsp-detach', { clear = true }),
+        callback = function(event)
+          for _, c in ipairs(vim.lsp.get_clients { bufnr = event.buf }) do
+            if c.id ~= event.data.client_id and c:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
+              return
+            end
+          end
+          vim.lsp.buf.clear_references()
+          vim.api.nvim_clear_autocmds { group = highlight_augroup, buffer = event.buf }
+        end,
+      })
+
       vim.api.nvim_create_autocmd('LspAttach', {
         group = vim.api.nvim_create_augroup('mhc-lsp-attach', { clear = true }),
         callback = function(event)
@@ -79,7 +93,6 @@ return {
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
           if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
-            local highlight_augroup = vim.api.nvim_create_augroup('mhc-lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
               buffer = event.buf,
               group = highlight_augroup,
@@ -91,19 +104,12 @@ return {
               group = highlight_augroup,
               callback = vim.lsp.buf.clear_references,
             })
-
-            vim.api.nvim_create_autocmd('LspDetach', {
-              group = vim.api.nvim_create_augroup('mhc-lsp-detach', { clear = true }),
-              callback = function(event2)
-                vim.lsp.buf.clear_references()
-                vim.api.nvim_clear_autocmds { group = 'mhc-lsp-highlight', buffer = event2.buf }
-              end,
-            })
           end
 
           if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then
             map('<leader>lh', function()
-              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
+              local filter = { bufnr = event.buf }
+              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
             end, 'Toggle Inlay [H]ints')
           end
         end,
@@ -134,7 +140,17 @@ return {
         },
       }
 
-      local capabilities = require('cmp_nvim_lsp').default_capabilities()
+      local capabilities = vim.lsp.protocol.make_client_capabilities()
+      local ok_cmp, cmp_lsp = pcall(require, 'cmp_nvim_lsp')
+      if ok_cmp then
+        capabilities = vim.tbl_deep_extend('force', capabilities, cmp_lsp.default_capabilities())
+      else
+        local ok_blink, blink = pcall(require, 'blink.cmp')
+        if ok_blink and blink.get_lsp_capabilities then
+          capabilities = blink.get_lsp_capabilities(capabilities)
+        end
+      end
+      vim.lsp.config('*', { capabilities = capabilities })
 
       local servers = {
         lua_ls = {
@@ -186,30 +202,8 @@ return {
         templ = {},
       }
 
-      local ensure_installed = vim.tbl_keys(servers or {})
-      vim.list_extend(ensure_installed, {
-        'clang-format',
-        'csharpier',
-        'stylua',
-        'delve',
-        'gofumpt',
-        'goimports',
-        'golangci-lint',
-        'golines',
-      })
-
-      require('mason-tool-installer').setup { ensure_installed = ensure_installed }
-
-      local registry = require 'mason-registry'
-      local pkg_to_lsp = require('mason-lspconfig').get_mappings().package_to_lspconfig
-      for _, pkg_name in ipairs(registry.get_installed_package_names()) do
-        local server_name = pkg_to_lsp[pkg_name]
-        if server_name then
-          local user_config = vim.tbl_deep_extend('force', {}, servers[server_name] or {})
-          user_config.capabilities = vim.tbl_deep_extend('force', {}, capabilities, user_config.capabilities or {})
-          vim.lsp.config(server_name, user_config)
-          vim.lsp.enable(server_name)
-        end
+      for server_name, server_config in pairs(servers) do
+        vim.lsp.config(server_name, server_config)
       end
 
       -- htmx-lsp never answers hover, which hangs `vim.lsp.buf.hover` (it waits for
@@ -222,6 +216,26 @@ return {
           end, htmx.filetypes),
         })
       end
+
+      local ensure_installed = vim.tbl_keys(servers)
+      vim.list_extend(ensure_installed, {
+        'clang-format',
+        'csharpier',
+        'stylua',
+        'delve',
+        'netcoredbg',
+        'gofumpt',
+        'goimports',
+        'golangci-lint',
+        'golines',
+      })
+
+      require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+      require('mason-lspconfig').setup {
+        automatic_enable = {
+          exclude = { 'stylua', 'emmet_ls' },
+        },
+      }
     end,
   },
 }

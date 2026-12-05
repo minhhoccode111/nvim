@@ -54,7 +54,13 @@ return {
           '!bin/', -- exclude c#
 
           '--glob',
-          '!*lock*', -- exclude lock files
+          '!*.lock', -- exclude *.lock files
+
+          '--glob',
+          '!*.lockb', -- exclude bun.lockb
+
+          '--glob',
+          '!*-lock.*', -- exclude lockfiles such as package-lock.json / pnpm-lock.yaml
 
           '--glob',
           '!*ca.crt*', -- exclude cert files
@@ -78,26 +84,16 @@ return {
       },
     }
 
-    -- Enable Telescope extensions if they are installed
-    pcall(function()
-      ---@type any
-      local utils = require 'telescope.previewers.utils'
-      utils.ts_highlighter = function(bufnr, ft)
-        -- nvim 0.11+ get_parser returns nil, err instead of raising
-        local ok, parser = pcall(vim.treesitter.get_parser, bufnr, ft)
-        if not ok or not parser then
-          return false
+    local telescope = require 'telescope'
+    for _, ext in ipairs { 'fzf', 'ui-select', 'rest', 'aerial' } do
+      if vim.api.nvim_get_runtime_file('lua/telescope/_extensions/' .. ext .. '.lua', false)[1] then
+        local ok, err = pcall(telescope.load_extension, ext)
+        if not ok then
+          vim.notify(('Telescope extension %q failed to load: %s'):format(ext, err), vim.log.levels.WARN)
         end
-        vim.treesitter.highlighter.new(parser --[[@as vim.treesitter.LanguageTree]])
-        return true
       end
-    end)
-
-    require('telescope').load_extension 'fzf'
-    require('telescope').load_extension 'ui-select'
-    require('telescope').load_extension 'rest'
-    require('telescope').load_extension 'aerial'
-    -- require('telescope').load_extension 'flutter' -- NOTE: turn on the plugin in mhc/init.lua too
+    end
+    -- pcall(telescope.load_extension, 'flutter') -- NOTE: turn on the plugin in mhc/init.lua too
 
     -- See `:help telescope.builtin`
     -- mine
@@ -117,7 +113,9 @@ return {
     map('n', '<leader>fw', builtin.grep_string, { desc = '[F]ind Current [W]ord' })
     map('n', '<leader>fg', function()
       local input = vim.fn.input 'rg > '
-      if input == '' then return end
+      if input == '' then
+        return
+      end
       builtin.grep_string { search = input }
     end, { desc = '[F]ind [G]rep String' })
     map('n', '<leader>fd', builtin.diagnostics, { desc = '[F]ind [D]iagnostics' })
@@ -167,6 +165,5 @@ return {
         prompt_title = 'Live Grep',
       }
     end, { desc = '[F]ind [/] in Open Files' })
-
   end,
 }

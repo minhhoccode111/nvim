@@ -13,45 +13,27 @@ return {
       -- basic setup
       local gitsigns = require 'gitsigns'
       local function map(mode, l, r, opts)
-        opts = opts or { desc = 'No description set.' }
-        opts.buffer = bufnr
-        vim.keymap.set(mode, l, r, opts)
+        local map_opts = vim.tbl_extend('force', { buffer = bufnr, desc = 'No description set.' }, opts or {})
+        vim.keymap.set(mode, l, r, map_opts)
       end
 
-      -- mine
-      -- Navigation
-      map('n', '<leader>hj', function()
-        if vim.wo.diff then
-          vim.cmd.normal { '<leader>hj', bang = true }
-        else
-          gitsigns.nav_hunk 'next'
+      local function nav_hunk(dir, diff_key)
+        return function()
+          if vim.wo.diff then
+            vim.cmd.normal { diff_key, bang = true }
+          else
+            gitsigns.nav_hunk(dir)
+          end
         end
-      end, { desc = 'Gitsigns Next[j] [H]unk' })
+      end
 
-      map('n', '<leader>hk', function()
-        if vim.wo.diff then
-          vim.cmd.normal { '<leader>hk', bang = true }
-        else
-          gitsigns.nav_hunk 'prev'
-        end
-      end, { desc = 'Gitsigns Prev[k] [H]unk' })
+      -- Navigation
+      map('n', '<leader>hj', nav_hunk('next', ']c'), { desc = 'Gitsigns Next[j] [H]unk' })
+      map('n', '<leader>hk', nav_hunk('prev', '[c'), { desc = 'Gitsigns Prev[k] [H]unk' })
 
       -- navigation but quicker
-      map('n', '<leader>J', function()
-        if vim.wo.diff then
-          vim.cmd.normal { '<leader>hj', bang = true }
-        else
-          gitsigns.nav_hunk 'next'
-        end
-      end, { desc = 'Gitsigns Next[j] [H]unk' })
-
-      map('n', '<leader>K', function()
-        if vim.wo.diff then
-          vim.cmd.normal { '<leader>hk', bang = true }
-        else
-          gitsigns.nav_hunk 'prev'
-        end
-      end, { desc = 'Gitsigns Prev[k] [H]unk' })
+      map('n', '<leader>J', nav_hunk('next', ']c'), { desc = 'Gitsigns Next[j] [H]unk' })
+      map('n', '<leader>K', nav_hunk('prev', '[c'), { desc = 'Gitsigns Prev[k] [H]unk' })
 
       -- setup keymaps
       map('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'Gitsigns [S]tage [H]unk' })

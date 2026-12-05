@@ -9,6 +9,7 @@ return {
   -- require 'mhc.plugins.dashboard',
   -- require 'mhc.plugins.flutter', -- NOTE: turn on extension in telescope too
   -- require 'mhc.plugins.git_conflict',
+  -- require 'mhc.plugins.lint', -- NOTE: linters_by_ft is empty in lint.lua
   -- require 'mhc.plugins.markdown_render',
   -- require 'mhc.plugins.noice',
   -- require 'mhc.plugins.php',
@@ -19,6 +20,7 @@ return {
   require 'mhc.plugins.autopairs',
   require 'mhc.plugins.autotag',
   require 'mhc.plugins.bufferline',
+  require 'mhc.plugins.colorizer',
   require 'mhc.plugins.comment',
   require 'mhc.plugins.conform',
   require 'mhc.plugins.context',
@@ -31,21 +33,19 @@ return {
   require 'mhc.plugins.harpoon',
   require 'mhc.plugins.inc_rename',
   require 'mhc.plugins.indent_blankline',
-  require 'mhc.plugins.lint',
   require 'mhc.plugins.lspconfig',
   require 'mhc.plugins.markdown_preview',
   require 'mhc.plugins.mini',
   require 'mhc.plugins.neotree',
-  require 'mhc.plugins.nvimcmp', -- NOTE: migrated to blink.lua; blink disabled, nvimcmp at line 8
+  require 'mhc.plugins.nvimcmp', -- NOTE: active completion (switch by enabling blink.lua above)
   require 'mhc.plugins.rest',
   require 'mhc.plugins.roslyn',
   require 'mhc.plugins.sleuth',
   require 'mhc.plugins.snacks',
-  require 'mhc.plugins.tailwind',
   require 'mhc.plugins.telescope',
   require 'mhc.plugins.themes',
   require 'mhc.plugins.tmux_navigator',
-  require 'mhc.plugins.todo_comments', -- replaced by mini.hipatterns
+  require 'mhc.plugins.todo_comments',
   require 'mhc.plugins.treesitter',
   require 'mhc.plugins.whichkey',
 }

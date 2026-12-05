@@ -1,4 +1,4 @@
-vim.filetype.add({ extension = { templ = 'templ', week = 'markdown' } })
+vim.filetype.add { extension = { templ = 'templ', week = 'markdown' } }
 
 -- Set <space> as the leader key
 -- See `:help mapleader`
@@ -39,7 +39,7 @@ vim.opt.wrap = false
 -- Don't show startup message
 vim.opt.shortmess:append 'I'
 
--- Don't show the mode, since it's already in the status line
+-- Show the current mode in the command line
 vim.opt.showmode = true
 
 -- Enable 24-bit RGB
@@ -123,5 +123,3 @@ vim.g['loaded_node_provider'] = 0
 vim.g['loaded_python3_provider'] = 0
 vim.g['loaded_perl_provider'] = 0
 vim.g['loaded_ruby_provider'] = 0
-
-return {}

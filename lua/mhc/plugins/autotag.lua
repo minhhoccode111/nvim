@@ -1,12 +1,10 @@
 return {
   'windwp/nvim-ts-autotag',
   opts = {
-    autotag = {
-      enable = true,
+    opts = {
       enable_rename = true,
       enable_close = true,
       enable_close_on_slash = true,
-      filetypes = { 'html', 'xml', 'templ' },
     },
   },
 }

@@ -20,17 +20,21 @@ return {
   end,
 
   config = function()
+    local format_augroup = vim.api.nvim_create_augroup('mhc-rest-formatprg', { clear = true })
+
     vim.api.nvim_create_autocmd('FileType', {
-      pattern = { 'json' },
-      callback = function()
-        vim.api.nvim_set_option_value('formatprg', 'jq', { scope = 'local' })
+      group = format_augroup,
+      pattern = 'json',
+      callback = function(args)
+        vim.bo[args.buf].formatprg = 'jq'
       end,
     })
 
     vim.api.nvim_create_autocmd('FileType', {
+      group = format_augroup,
       pattern = 'html',
-      callback = function()
-        vim.bo.formatprg = 'tidy -q -indent'
+      callback = function(args)
+        vim.bo[args.buf].formatprg = 'tidy -q -indent'
       end,
     })
 
