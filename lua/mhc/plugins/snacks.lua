@@ -75,14 +75,24 @@ return {
     {
       ']]',
       function()
-        require('snacks').words.jump(vim.v.count1)
+        local words = require('snacks').words
+        if words.is_enabled() then
+          words.jump(vim.v.count1)
+        else
+          vim.cmd.normal { vim.v.count1 .. ']]', bang = true }
+        end
       end,
       desc = 'Next Reference',
     },
     {
       '[[',
       function()
-        require('snacks').words.jump(-vim.v.count1)
+        local words = require('snacks').words
+        if words.is_enabled() then
+          words.jump(-vim.v.count1)
+        else
+          vim.cmd.normal { vim.v.count1 .. '[[', bang = true }
+        end
       end,
       desc = 'Prev Reference',
     },

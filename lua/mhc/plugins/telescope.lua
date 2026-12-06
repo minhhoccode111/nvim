@@ -122,13 +122,17 @@ return {
     map('n', '<leader>fo', builtin.oldfiles, { desc = '[F]ind [O]ld (Opened) Files' })
     map('n', '<leader>fb', builtin.buffers, { desc = '[F]ind Current [B]uffers' })
     map('n', '<leader>fc', function()
-      local root_res = vim.system({ 'git', 'rev-parse', '--show-toplevel' }, { text = true }):wait()
+      local root_res = vim.system({ 'git', 'rev-parse', '--show-toplevel' }, { text = true }):wait(3000)
       if root_res.code ~= 0 then
         vim.notify('Not inside a git repository', vim.log.levels.WARN)
         return
       end
       local root = vim.trim(root_res.stdout)
-      local diff_res = vim.system({ 'git', 'diff', '--name-only', '--diff-filter=U' }, { cwd = root, text = true }):wait()
+      local diff_res = vim.system({ 'git', 'diff', '--name-only', '--diff-filter=U' }, { cwd = root, text = true }):wait(3000)
+      if diff_res.code ~= 0 then
+        vim.notify('Failed to list git conflicts', vim.log.levels.WARN)
+        return
+      end
       local files = vim.split(diff_res.stdout or '', '\n', { trimempty = true })
       if #files == 0 then
         vim.notify('No git conflicts found', vim.log.levels.INFO)
@@ -146,17 +150,19 @@ return {
           finder = finders.new_table { results = files },
           sorter = conf.generic_sorter {},
           previewer = conf.file_previewer { cwd = root },
-          attach_mappings = function(prompt_bufnr)
-            actions.select_default:replace(function()
+          attach_mappings = function(prompt_bufnr, picker_map)
+            local function open_conflict()
               local entry = action_state.get_selected_entry()
               actions.close(prompt_bufnr)
               if not entry then
                 return
               end
-              local path = root .. '/' .. entry[1]
+              local path = vim.fs.joinpath(root, entry[1])
               vim.cmd('tabedit ' .. vim.fn.fnameescape(path))
               vim.cmd 'Gvdiffsplit!'
-            end)
+            end
+
+            picker_map({ 'i', 'n' }, '<CR>', open_conflict)
             return true
           end,
         })

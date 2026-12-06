@@ -12,8 +12,10 @@ local function run_by_name()
       return req.name or ((req.method or '') .. ' ' .. (req.url or ''))
     end,
   }, function(choice)
-    if choice then
+    if choice and choice.start_line then
       require('kulala.ui'):open_all(choice.start_line)
+    elseif choice then
+      vim.notify('Kulala: request has no start line', vim.log.levels.WARN)
     end
   end)
 end

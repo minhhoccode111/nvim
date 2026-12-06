@@ -4,6 +4,15 @@ return {
     local map = vim.keymap.set
 
     local function resolve_conflict(choice)
+      if choice ~= 'left' and choice ~= 'right' and choice ~= 'both' then
+        vim.notify('Invalid conflict resolution choice: ' .. tostring(choice), vim.log.levels.ERROR)
+        return
+      end
+      if not vim.bo.modifiable then
+        vim.notify('Buffer is not modifiable', vim.log.levels.WARN)
+        return
+      end
+
       local cur = vim.api.nvim_win_get_cursor(0)[1]
       local total = vim.api.nvim_buf_line_count(0)
       local lines = vim.api.nvim_buf_get_lines(0, 0, total, false)
@@ -54,6 +63,8 @@ return {
       end
 
       vim.api.nvim_buf_set_lines(0, start_line - 1, end_line, false, replacement)
+      local new_total = vim.api.nvim_buf_line_count(0)
+      vim.api.nvim_win_set_cursor(0, { math.min(start_line, new_total), 0 })
       if vim.wo.diff then
         vim.cmd 'diffupdate'
       end
