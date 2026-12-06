@@ -118,12 +118,31 @@ return {
       end, FLASH_DURATION_MS)
     end
 
-    vim.keymap.set('i', '<Tab>', tab_or_copilot, {
-      desc = 'Accept Copilot suggestion or indent',
-      expr = true,
-      replace_keycodes = true,
-      silent = true,
+    local blink_group = vim.api.nvim_create_augroup('mhc-copilot-blink', { clear = true })
+    vim.api.nvim_create_autocmd('User', {
+      group = blink_group,
+      pattern = 'BlinkCmpMenuOpen',
+      callback = function()
+        require('copilot.suggestion').dismiss()
+        vim.b.copilot_suggestion_hidden = true
+      end,
     })
+    vim.api.nvim_create_autocmd('User', {
+      group = blink_group,
+      pattern = 'BlinkCmpMenuClose',
+      callback = function()
+        vim.b.copilot_suggestion_hidden = false
+      end,
+    })
+
+    if not (package.loaded['blink.cmp'] or require('lazy.core.config').plugins['blink.cmp']) then
+      vim.keymap.set('i', '<Tab>', tab_or_copilot, {
+        desc = 'Accept Copilot suggestion or indent',
+        expr = true,
+        replace_keycodes = true,
+        silent = true,
+      })
+    end
 
     -- Manually request/cycle inline suggestions with the arrow keys.
     -- Do NOT call dismiss() first: it throws away Copilot's cached
@@ -162,7 +181,9 @@ return {
     end
 
     local function arrow_or_copilot(key, direction)
-      if vim.fn.pumvisible() ~= 0 or vim.b.copilot_suggestion_hidden or require('copilot.client').is_disabled() then
+      local blink = package.loaded['blink.cmp']
+      local blink_visible = blink and type(blink.is_visible) == 'function' and blink.is_visible()
+      if vim.fn.pumvisible() ~= 0 or vim.b.copilot_suggestion_hidden or blink_visible or require('copilot.client').is_disabled() then
         -- Let the completion menu handle the arrow, or fall back to normal
         -- cursor movement when Copilot is hidden or toggled off.
         return key

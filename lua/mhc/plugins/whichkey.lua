@@ -9,7 +9,7 @@ return {
       { '<leader>b', group = '[B]uild' },
       { '<leader>d', group = '[D]ebug' },
       { '<leader>f', group = '[F]ind' },
-      { '<leader>h', group = 'Gitsign [H]unk' },
+      { '<leader>h', group = '[H]Git' },
       { '<leader>l', group = '[L]SP' },
       { '<leader>ls', group = '[L]SP: [S]ymbols' },
       { '<leader>m', group = '[M]anagers' },

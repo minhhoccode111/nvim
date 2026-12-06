@@ -14,6 +14,14 @@ return {
   },
   opts = {
     notify_on_error = true,
+    formatters = {
+      ['clang-format'] = {
+        prepend_args = { '--style={BasedOnStyle: LLVM, UseTab: Always, IndentWidth: 4, TabWidth: 4}' },
+      },
+      golines = {
+        prepend_args = { '--max-len=160' },
+      },
+    },
     format_on_save = function()
       if not vim.g.format_on_save_enabled then
         return nil

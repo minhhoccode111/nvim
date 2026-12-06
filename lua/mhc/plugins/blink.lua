@@ -4,7 +4,6 @@ return {
   version = '1.*',
   build = 'cargo build --release',
   dependencies = {
-    { 'saghen/blink.compat', opts = { enable_events = true } },
     {
       'L3MON4D3/LuaSnip',
       version = '2.*',
@@ -32,7 +31,17 @@ return {
       ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
       ['<C-f>'] = { 'scroll_documentation_down', 'fallback' },
       ['<C-y>'] = { 'accept', 'fallback' },
-      ['<Tab>'] = { 'accept', 'fallback' },
+      ['<Tab>'] = {
+        function(cmp)
+          local ok, suggestion = pcall(require, 'copilot.suggestion')
+          if ok and suggestion.is_visible() and vim.fn.pumvisible() == 0 and not vim.b.copilot_suggestion_hidden then
+            suggestion.accept()
+            return true
+          end
+          return cmp.accept()
+        end,
+        'fallback',
+      },
       ['<C-Space>'] = { 'show', 'show_documentation', 'hide_documentation' },
       ['<C-o>'] = { 'snippet_forward', 'fallback' },
       ['<C-i>'] = { 'snippet_backward', 'fallback' },

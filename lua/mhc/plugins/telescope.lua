@@ -85,7 +85,7 @@ return {
     }
 
     local telescope = require 'telescope'
-    for _, ext in ipairs { 'fzf', 'ui-select', 'rest', 'aerial' } do
+    for _, ext in ipairs { 'fzf', 'ui-select', 'aerial' } do
       if vim.api.nvim_get_runtime_file('lua/telescope/_extensions/' .. ext .. '.lua', false)[1] then
         local ok, err = pcall(telescope.load_extension, ext)
         if not ok then
@@ -121,7 +121,47 @@ return {
     map('n', '<leader>fd', builtin.diagnostics, { desc = '[F]ind [D]iagnostics' })
     map('n', '<leader>fo', builtin.oldfiles, { desc = '[F]ind [O]ld (Opened) Files' })
     map('n', '<leader>fb', builtin.buffers, { desc = '[F]ind Current [B]uffers' })
-    map('n', '<leader>fc', builtin.git_commits, { desc = '[F]ind Git [c]ommits' })
+    map('n', '<leader>fc', function()
+      local root_res = vim.system({ 'git', 'rev-parse', '--show-toplevel' }, { text = true }):wait()
+      if root_res.code ~= 0 then
+        vim.notify('Not inside a git repository', vim.log.levels.WARN)
+        return
+      end
+      local root = vim.trim(root_res.stdout)
+      local diff_res = vim.system({ 'git', 'diff', '--name-only', '--diff-filter=U' }, { cwd = root, text = true }):wait()
+      local files = vim.split(diff_res.stdout or '', '\n', { trimempty = true })
+      if #files == 0 then
+        vim.notify('No git conflicts found', vim.log.levels.INFO)
+        return
+      end
+
+      local pickers = require 'telescope.pickers'
+      local finders = require 'telescope.finders'
+      local conf = require('telescope.config').values
+      local action_state = require 'telescope.actions.state'
+
+      pickers
+        .new({}, {
+          prompt_title = 'Git Conflicts',
+          finder = finders.new_table { results = files },
+          sorter = conf.generic_sorter {},
+          previewer = conf.file_previewer { cwd = root },
+          attach_mappings = function(prompt_bufnr)
+            actions.select_default:replace(function()
+              local entry = action_state.get_selected_entry()
+              actions.close(prompt_bufnr)
+              if not entry then
+                return
+              end
+              local path = root .. '/' .. entry[1]
+              vim.cmd('tabedit ' .. vim.fn.fnameescape(path))
+              vim.cmd 'Gvdiffsplit!'
+            end)
+            return true
+          end,
+        })
+        :find()
+    end, { desc = '[F]ind Git [C]onflicts' })
     map('n', '<leader>fs', builtin.git_status, { desc = '[F]ind Git [S]tatus' })
     map('n', '<c-p>', builtin.resume, { desc = '[F]ind [R]esume' })
     map('n', '<leader>fa', function()
@@ -142,11 +182,6 @@ return {
         },
       }
     end, { desc = '[F]ind [A]ll files' })
-
-    -- rest extension to choose env file for rest.nvim
-    map('n', '<leader>ae', function()
-      require('telescope').extensions.rest.select_env()
-    end, { desc = '[A]ction: Select [E]nv File Rest.nvim' })
 
     -- Slightly advanced example of overriding default behavior and theme
     map('n', '<leader>/', function()

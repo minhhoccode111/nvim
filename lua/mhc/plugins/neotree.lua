@@ -79,8 +79,15 @@ return {
       vim.notify(string.format('Harpoon [%d]: %s %s', idx, status, label), vim.log.levels.INFO)
     end
 
+    local events = require 'neo-tree.events'
+    local function on_move(data)
+      require('snacks.rename').on_rename_file(data.source, data.destination)
+    end
+
     require('neo-tree').setup {
       event_handlers = {
+        { event = events.FILE_MOVED, handler = on_move },
+        { event = events.FILE_RENAMED, handler = on_move },
         {
           event = 'neo_tree_buffer_enter',
           handler = function()
