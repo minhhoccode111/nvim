@@ -118,6 +118,34 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
+-- Delete unused empty [No Name] buffers when entering a named file buffer
+vim.api.nvim_create_autocmd('BufEnter', {
+  desc = 'Delete unused empty [No Name] buffers when opening a file',
+  group = vim.api.nvim_create_augroup('mhc-clean-empty-buf', { clear = true }),
+  callback = function(args)
+    local cur = args.buf
+    if not vim.api.nvim_buf_is_valid(cur) or vim.bo[cur].buftype ~= '' or vim.api.nvim_buf_get_name(cur) == '' then
+      return
+    end
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if
+        buf ~= cur
+        and vim.api.nvim_buf_is_valid(buf)
+        and vim.bo[buf].buflisted
+        and vim.bo[buf].buftype == ''
+        and not vim.bo[buf].modified
+        and vim.api.nvim_buf_get_name(buf) == ''
+        and #vim.fn.win_findbuf(buf) == 0
+      then
+        local lines = vim.api.nvim_buf_get_lines(buf, 0, 2, false)
+        if #lines <= 1 and (lines[1] or '') == '' then
+          pcall(vim.api.nvim_buf_delete, buf, { force = false })
+        end
+      end
+    end
+  end,
+})
+
 -- disable some default providers
 vim.g['loaded_node_provider'] = 0
 vim.g['loaded_python3_provider'] = 0
