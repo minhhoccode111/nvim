@@ -30,7 +30,17 @@ return {
       ['<C-p>'] = { 'select_prev', 'fallback' },
       ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
       ['<C-f>'] = { 'scroll_documentation_down', 'fallback' },
-      ['<C-y>'] = { 'accept', 'fallback' },
+      ['<C-y>'] = {
+        'select_and_accept',
+        function()
+          local ok, ls = pcall(require, 'luasnip')
+          if ok and ls.expandable() then
+            vim.schedule(ls.expand)
+            return true
+          end
+        end,
+        'fallback',
+      },
       ['<Tab>'] = {
         function(cmp)
           local ok, suggestion = pcall(require, 'copilot.suggestion')
@@ -71,6 +81,9 @@ return {
         plsql = { 'dadbod', 'lsp', 'snippets', 'buffer' },
       },
       providers = {
+        lsp = {
+          async = true,
+        },
         lazydev = {
           module = 'lazydev.integrations.blink',
           score_offset = 100,

@@ -207,12 +207,12 @@ return {
       end
 
       -- htmx-lsp never answers hover, which hangs `vim.lsp.buf.hover` (it waits for
-      -- every hover client). Svelte never uses htmx, so keep it out of svelte buffers.
+      -- every hover client), and hangs completion in markdown buffers.
       local htmx = vim.lsp.config['htmx']
       if htmx and htmx.filetypes then
         vim.lsp.config('htmx', {
           filetypes = vim.tbl_filter(function(ft)
-            return ft ~= 'svelte'
+            return ft ~= 'svelte' and ft ~= 'markdown'
           end, htmx.filetypes),
         })
       end
