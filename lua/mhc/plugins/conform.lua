@@ -16,10 +16,9 @@ return {
     notify_on_error = true,
     formatters = {
       ['clang-format'] = {
-        prepend_args = { '--style={BasedOnStyle: LLVM, UseTab: Always, IndentWidth: 4, TabWidth: 4}' },
-      },
-      golines = {
-        prepend_args = { '--max-len=160' },
+        prepend_args = {
+          '--style={BasedOnStyle: LLVM, UseTab: Always, IndentWidth: 4, TabWidth: 4, ColumnLimit: 0, AllowShortIfStatementsOnASingleLine: WithoutElse}',
+        },
       },
     },
     format_on_save = function()
@@ -36,7 +35,7 @@ return {
       c = { 'clang-format' },
       cpp = { 'clang-format' },
       cs = { 'csharpier' },
-      go = { 'gofumpt', 'goimports', 'golines' },
+      go = { 'gofumpt', 'goimports' },
       typescript = { 'prettierd' },
       javascript = { 'prettierd' },
       javascriptreact = { 'prettierd' },
